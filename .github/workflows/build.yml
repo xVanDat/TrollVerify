@@ -7,14 +7,25 @@ on:
   pull_request:
     branches: [ "main" ]
   workflow_dispatch:
+    inputs:
+      runner:
+        description: "macOS runner to use"
+        required: true
+        default: "macos-15-intel"
+        type: choice
+        options:
+          - macos-15-intel
+          - macos-26-intel
+          - macos-15
+          - macos-latest
 
 permissions:
   contents: write
 
 jobs:
   build:
-    name: Test & Build TrollStore .tipa (macos-15-intel)
-    runs-on: macos-15-intel
+    name: Test & Build TrollStore .tipa (${{ inputs.runner || 'macos-15-intel' }})
+    runs-on: ${{ inputs.runner || 'macos-15-intel' }}
 
     steps:
       - name: Checkout repository
@@ -39,8 +50,14 @@ jobs:
           rm -rf xcodegen.zip /tmp/xcodegen_pkg
           xcodegen --version
 
-          # Download prebuilt Procursus ldid for macOS x86_64
-          sudo curl -fSL -o /usr/local/bin/ldid "https://github.com/ProcursusTeam/ldid/releases/latest/download/ldid_macosx_x86_64"
+          # Download prebuilt Procursus ldid matching host arch (x86_64 or arm64)
+          HOST_ARCH=$(uname -m)
+          if [ "$HOST_ARCH" = "arm64" ]; then
+            LDID_ASSET="ldid_macosx_arm64"
+          else
+            LDID_ASSET="ldid_macosx_x86_64"
+          fi
+          sudo curl -fSL -o /usr/local/bin/ldid "https://github.com/ProcursusTeam/ldid/releases/latest/download/${LDID_ASSET}"
           sudo chmod +x /usr/local/bin/ldid
           ldid -h | head -n 3 || true
 

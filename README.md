@@ -1,6 +1,5 @@
 # TrollVerify
 
-[![Build TrollVerify (.tipa)](https://github.com/xvandatalt/TrollVerify/actions/workflows/build.yml/badge.svg)](https://github.com/xvandatalt/TrollVerify/actions/workflows/build.yml)
 ![Platform](https://img.shields.io/badge/iOS-14.0--17.0%20(TrollStore)-blue)
 ![License](https://img.shields.io/badge/License-MIT-green)
 
